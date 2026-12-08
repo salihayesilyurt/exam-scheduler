@@ -1,0 +1,127 @@
+{
+  "settings": {
+    "title": "ÖRNEK ÜNİVERSİTESİ – SINAV PROGRAMI",
+    "startDate": "2027-01-11",
+    "endDate": "2027-01-22",
+    "slotTimes": "10:00, 14:00",
+    "holidays": "",
+    "avoidDays": "22.01.2027",
+    "room": "Salon-1",
+    "capacity": 40,
+    "maxPerDay": 2,
+    "minGap": 30,
+    "twoProctorsAbove": 0,
+    "defaultDuration": 60,
+    "deptPrefixes": "BİL",
+    "weekends": false,
+    "notes": ""
+  },
+  "proctors": [
+    {
+      "name": "Gözetmen A",
+      "unavail": "Pzt 13-15; Sal 15-17"
+    },
+    {
+      "name": "Gözetmen B",
+      "unavail": "Sal 09-12"
+    },
+    {
+      "name": "Gözetmen C",
+      "unavail": "Çar 13-17"
+    }
+  ],
+  "instructors": [
+    {
+      "name": "Öğretim Üyesi 1",
+      "busy": "Pzt 09-12"
+    },
+    {
+      "name": "Öğretim Üyesi 2",
+      "busy": "Per 13-17"
+    }
+  ],
+  "meta": {
+    "BİL101": {
+      "name": "Programlamaya Giriş",
+      "instructor": "Öğretim Üyesi 1",
+      "duration": 75
+    },
+    "BİL103": {
+      "name": "Bilgisayar Bilimlerine Giriş",
+      "instructor": "Öğretim Üyesi 2"
+    },
+    "BİL201": {
+      "name": "Veri Yapıları",
+      "instructor": "Öğretim Üyesi 3"
+    },
+    "BİL203": {
+      "name": "Sayısal Tasarım",
+      "instructor": "Öğretim Üyesi 2",
+      "duration": 90
+    },
+    "BİL205": {
+      "name": "Ayrık Matematik",
+      "instructor": "Öğretim Üyesi 5"
+    },
+    "BİL207": {
+      "name": "Mesleki İngilizce",
+      "instructor": "Öğretim Üyesi 1"
+    },
+    "BİL301": {
+      "name": "Algoritma Analizi",
+      "instructor": "Öğretim Üyesi 2"
+    },
+    "BİL303": {
+      "name": "İşletim Sistemleri",
+      "instructor": "Öğretim Üyesi 3"
+    },
+    "BİL305": {
+      "name": "Mikroişlemciler",
+      "instructor": "Öğretim Üyesi 4"
+    },
+    "BİL307": {
+      "name": "Veritabanı Sistemleri",
+      "instructor": "Öğretim Üyesi 5"
+    },
+    "BİL401": {
+      "name": "Mühendislik Ekonomisi",
+      "instructor": "Öğretim Üyesi 1"
+    },
+    "BİL403S": {
+      "name": "Makine Öğrenmesi",
+      "instructor": "Öğretim Üyesi 2"
+    },
+    "BİL409S": {
+      "name": "Görüntü İşleme",
+      "instructor": "Öğretim Üyesi 3"
+    },
+    "BİL402": {
+      "name": "İşyeri Eğitimi",
+      "type": "online",
+      "place": "Çevrimiçi (uzaktan)"
+    },
+    "MAT101": {
+      "name": "Matematik-I",
+      "type": "fixed",
+      "fixedDate": "2027-01-12",
+      "fixedTime": "10:00",
+      "duration": 90,
+      "place": "Matematik Bölümü Salon-2"
+    },
+    "FİZ101": {
+      "name": "Fizik-I",
+      "type": "fixed",
+      "fixedDate": "2027-01-14",
+      "fixedTime": "14:00",
+      "duration": 90,
+      "place": "Fizik Bölümü Salon-3"
+    },
+    "TDL101": {
+      "name": "Türk Dili-I",
+      "type": "fixed",
+      "fixedDate": "2027-01-22",
+      "fixedTime": "",
+      "place": "Uzaktan eğitim sistemi"
+    }
+  }
+}

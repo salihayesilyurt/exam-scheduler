@@ -1,0 +1,129 @@
+{
+  "baslik": "ÖRNEK ÜNİVERSİTESİ – SINAV PROGRAMI",
+  "sinav_gunleri": [
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15",
+    "2027-01-18",
+    "2027-01-19",
+    "2027-01-20",
+    "2027-01-21",
+    "2027-01-22"
+  ],
+  "mumkunse_kullanma_gunleri": [
+    "2027-01-22"
+  ],
+  "oturum_saatleri": [
+    "10:00",
+    "14:00"
+  ],
+  "derslik": "Salon-1",
+  "derslik_kapasitesi": 40,
+  "ogrenci_gunluk_en_fazla_sinav": 2,
+  "varsayilan_sure_dk": 60,
+  "sinav_sureleri_dk": {
+    "BİL101": 75,
+    "BİL203": 90
+  },
+  "gozetmenler": {
+    "Gözetmen A": {
+      "musait_degil": [
+        [
+          "Pazartesi",
+          "13:00",
+          "15:00"
+        ],
+        [
+          "Salı",
+          "15:00",
+          "17:00"
+        ]
+      ]
+    },
+    "Gözetmen B": {
+      "musait_degil": [
+        [
+          "Salı",
+          "09:00",
+          "12:00"
+        ]
+      ]
+    },
+    "Gözetmen C": {
+      "musait_degil": [
+        [
+          "Çarşamba",
+          "13:00",
+          "17:00"
+        ]
+      ]
+    }
+  },
+  "gozetmen_tercihleri": {},
+  "sabit_sinavlar": {
+    "MAT101": {
+      "tarih": "2027-01-12",
+      "saat": "10:00",
+      "sure_dk": 90,
+      "yer": "Matematik Bölümü Salon-2",
+      "sorumlu": "Öğretim Üyesi 6"
+    },
+    "FİZ101": {
+      "tarih": "2027-01-14",
+      "saat": "14:00",
+      "sure_dk": 90,
+      "yer": "Fizik Bölümü Salon-3",
+      "sorumlu": "Öğretim Üyesi 7"
+    }
+  },
+  "saati_belirsiz_sinavlar": {
+    "TDL101": {
+      "tarih": "2027-01-22",
+      "yer": "Uzaktan eğitim sistemi"
+    }
+  },
+  "gozetmen_gerektirmeyen_dersler": {
+    "BİL402": {
+      "yer": "Çevrimiçi (uzaktan)",
+      "gozetmen": "—"
+    }
+  },
+  "ders_adlari": {},
+  "ders_sorumlulari": {
+    "BİL101": "Öğretim Üyesi 1",
+    "BİL103": "Öğretim Üyesi 2",
+    "BİL201": "Öğretim Üyesi 3",
+    "BİL203": "Öğretim Üyesi 2",
+    "BİL205": "Öğretim Üyesi 5",
+    "BİL207": "Öğretim Üyesi 1",
+    "BİL301": "Öğretim Üyesi 2",
+    "BİL303": "Öğretim Üyesi 3",
+    "BİL305": "Öğretim Üyesi 4",
+    "BİL307": "Öğretim Üyesi 5",
+    "BİL401": "Öğretim Üyesi 1",
+    "BİL403S": "Öğretim Üyesi 2",
+    "BİL409S": "Öğretim Üyesi 3"
+  },
+  "hoca_ders_saatleri": {
+    "Öğretim Üyesi 1": [
+      [
+        "Pazartesi",
+        "09:00",
+        "12:00"
+      ]
+    ],
+    "Öğretim Üyesi 2": [
+      [
+        "Perşembe",
+        "13:00",
+        "17:00"
+      ]
+    ]
+  },
+  "dipnotlar": [
+    "* Bölüm derslerinin sınavları Salon-1'de yapılacaktır."
+  ],
+  "deneme_sayisi": 2
+}

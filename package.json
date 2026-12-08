@@ -1,0 +1,12 @@
+{
+  "name": "exam-scheduler",
+  "version": "1.0.0",
+  "description": "Conflict-free exam timetable from a student → courses Word list (browser app, no install).",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "test": "node tests/test.js"
+  },
+  "engines": { "node": ">=18" }
+}

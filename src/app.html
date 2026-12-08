@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sınav Programı Oluşturucu</title>
+<meta name="claude:search" content="Öğrenci–ders listesinden çakışmasız sınav programı hazırlayan araç (mazeret, bütünleme, ek sınav, final). Word öğrenci listesi yüklenir, takvim, gözetmen ve ders kuralları düzenlenir, en az oturumla program oluşturulup Word olarak indirilir. Ayrıca var olan bir programı listeye göre çakışma ve eksik açısından kontrol eder. Sınav çizelgeleyici, exam timetabling.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, kesin bir büro aracı; bölüm sekreterliğinin işini görür.
+   IDEA: basılı sınav programı çizelgesi: soldan asılı tarih ve saatler, ince cetvel çizgileri.
+   PICTURE: oluşan program, saatleri büyük asılı bir liste; üstünde oturum sayısı ve alt sınır.
+   COLOUR and TYPE: beyaz zemin, mürekkep #10131a, prusya mavisi eylem, karmin uyarı; Literata.
+   LAYOUT: adım adım tek sütun; geniş ders tablosu yatay kaydırılır; 600px altında yığılır. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#5a6070,#9aa1b2);--rule:light-dark(#d9dce3,#2a2f3a);--soft:light-dark(#f4f6f9,#161a22);--pr:light-dark(#0b4f8a,#7fb6ea);--prbg:light-dark(#e8f0f8,#132235);--cr:light-dark(#c1121f,#ff7a83);--crbg:light-dark(#fbeaec,#2a1418);--ok:light-dark(#1d6b3a,#7fd39c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,44px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header.band{padding-bottom:8px}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;font-weight:600;margin:0 0 10px;text-wrap:balance}
+h2{font-size:22px;font-weight:600;margin:0 0 4px;display:flex;gap:12px;align-items:baseline}
+h2 .n{color:var(--pr);font-size:16px}
+.lead{max-width:68ch;color:var(--mute);margin:0}
+.hint{color:var(--mute);font-size:14px;margin:2px 0 14px;max-width:80ch}
+section{border-top:1px solid var(--rule)}
+.drops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.drop{border:1.5px dashed var(--rule);border-radius:10px;padding:16px 18px;cursor:pointer;background:var(--soft);display:block;min-height:96px}
+.drop:hover,.drop.over{border-color:var(--pr);background:var(--prbg)}
+.drop b{display:block;font-size:17px}.drop span{color:var(--mute);font-size:14px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop.done{border-style:solid;border-color:var(--pr)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 16px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+label.f.wide{grid-column:1/-1}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{font-size:16px;padding:9px 10px;border:1px solid var(--rule);border-radius:7px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:110px;resize:vertical;font-size:15px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.drop:focus-within{outline:2px solid var(--pr);outline-offset:2px}
+label.chk{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px}
+label.chk input{width:20px;height:20px}
+button{min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--pr)}
+button.pri{background:var(--pr);border-color:var(--pr);color:var(--bg);font-weight:600}
+button.big{font-size:18px;padding:12px 26px}
+button.x{min-height:36px;padding:4px 10px;color:var(--cr)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.people{display:grid;gap:10px}
+.person{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:10px;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:6px 6px;text-align:left;vertical-align:middle;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
+#courses td input,#courses td select{min-height:40px;padding:6px 8px;font-size:15px}
+#courses td.code{font-weight:600;white-space:nowrap}
+#courses td.num{text-align:right;font-variant-numeric:tabular-nums}
+#courses tr.t-fixed td{background:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:10px 0 18px}
+.stat{border-top:3px solid var(--pr);padding:8px 2px}
+.stat .v{font-size:clamp(30px,4vw,42px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--mute);font-size:14px}
+.stat.bad{border-color:var(--cr)}.stat.bad .v{color:var(--cr)}
+.day{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 18px;border-top:1px solid var(--rule);padding:12px 0}
+.day .d{font-weight:600}.day .d small{display:block;color:var(--mute);font-weight:400}
+.ses{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 14px;padding:6px 0}
+.ses .t{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
+.ses .c{font-size:15px}.ses .m{color:var(--mute);font-size:14px}
+.ses.ext .t{color:var(--mute);font-size:20px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:20px;background:var(--prbg);color:var(--pr);margin-left:6px}
+.msg{border-left:3px solid var(--pr);background:var(--prbg);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:15px}
+.msg.err{border-color:var(--cr);background:var(--crbg)}
+.msg ul{margin:6px 0 0;padding-left:20px}
+.okline{color:var(--ok);font-weight:600}
+details>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.load{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px}
+.load b{font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);font-style:italic}
+@media(max-width:600px){.day{grid-template-columns:1fr}.person{grid-template-columns:1fr}.ses{grid-template-columns:64px minmax(0,1fr)}.ses .t{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){#result{transition:opacity .3s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Sınav programı oluşturucu</h1>
+  <p class="lead">Mazeret, bütünleme, ek sınav ya da herhangi bir sınav dönemi için: öğrencilerin gireceği dersleri içeren Word listesini yükleyin, kuralları gözden geçirin, programı oluşturun. Program çakışmasız ve olabilecek en az oturumla (en az gözetmen göreviyle) kurulur; sonucu Word olarak indirirsiniz. Her şey bu tarayıcıda çalışır, dosyalar hiçbir yere gönderilmez.</p>
+</header>
+
+<section class="band">
+  <h2><span class="n">1</span> Dosyalar</h2>
+  <p class="hint">Liste tablosunda “Öğrenci No”, “Adı Soyadı” ve “Sınava Gireceği Dersler” sütunları olmalı. Her ders kodla başlar (ör. “BİL305 Mikroişlemciler [M]”); dersler ayrı satırda ya da “/” ile ayrılmış olabilir.</p>
+  <div class="drops">
+    <label class="drop" id="dList"><input type="file" accept=".docx" id="fList"><b>Öğrenci listesi (.docx)</b><span id="sList">Dosyayı buraya bırakın ya da tıklayın.</span></label>
+    <label class="drop" id="dProg"><input type="file" accept=".docx" id="fProg"><b>Mevcut program (isteğe bağlı)</b><span id="sProg">Elle hazırlanmış bir programı listeye göre kontrol eder; ders sorumlularını da alır.</span></label>
+    <label class="drop" id="dCfg"><input type="file" accept=".json" id="fCfg"><b>Ayar dosyası (isteğe bağlı)</b><span id="sCfg">Daha önce kaydettiğiniz ayarlar (.json). Python sürümünün ayarlar.json dosyası da olur.</span></label>
+  </div>
+  <div id="checkOut"></div>
+</section>
+
+<section class="band">
+  <h2><span class="n">2</span> Takvim ve kurallar</h2>
+  <p class="hint">Tarihleri gg.aa.yyyy yazın, birden fazlaysa virgülle ayırın. “Mümkünse kullanma” günleri yalnızca başka yol yoksa kullanılır.</p>
+  <div class="grid" id="settings">
+    <label class="f wide">Program başlığı<input type="text" data-s="title"></label>
+    <label class="f">İlk sınav günü<input type="date" data-s="startDate"></label>
+    <label class="f">Son sınav günü<input type="date" data-s="endDate"></label>
+    <label class="f">Oturum başlangıç saatleri<input type="text" data-s="slotTimes" placeholder="10:00, 14:00"></label>
+    <label class="f">Tatil / sınav olmayan günler<input type="text" data-s="holidays" placeholder="19.12.2026"></label>
+    <label class="f">Mümkünse kullanma günleri<input type="text" data-s="avoidDays"></label>
+    <label class="f">Salon<input type="text" data-s="room"></label>
+    <label class="f">Salon kapasitesi<input type="number" min="1" data-s="capacity"></label>
+    <label class="f">Öğrenciye günde en fazla sınav<input type="number" min="1" data-s="maxPerDay"></label>
+    <label class="f">Bir öğrencinin iki sınavı arası en az (dk)<input type="number" min="0" step="5" data-s="minGap"></label>
+    <label class="f">Şu sayıdan kalabalık oturuma 2 gözetmen (0: hep 1)<input type="number" min="0" data-s="twoProctorsAbove"></label>
+    <label class="f">Varsayılan sınav süresi (dk)<input type="number" min="15" step="5" data-s="defaultDuration"></label>
+    <label class="f">Salon sınavı varsayılan ders kodu önekleri<input type="text" data-s="deptPrefixes" placeholder="BİL"></label>
+    <label class="chk"><input type="checkbox" data-s="weekends"> Hafta sonu da sınav yapılabilir</label>
+    <label class="f wide">Dipnotlar (Word dosyasında başlığın altında, her satır bir not)<textarea data-s="notes"></textarea></label>
+  </div>
+  <div class="row" style="margin-top:10px"><button id="autoNotes">Dipnotları derslerden yeniden üret</button></div>
+</section>
+
+<section class="band">
+  <h2><span class="n">3</span> Gözetmenler</h2>
+  <p class="hint">Müsait olmadığı zamanlar: “Pzt 13-15; Sal 15:00-17:00” gibi haftalık ya da “18.12.2026” (bütün gün), “21.12.2026 09-12” gibi tarihli. Görevler bu kurala kesin uyar ve kişiler arasında dengelenir.</p>
+  <div class="people" id="proctors"></div>
+  <div class="row" style="margin-top:10px"><button id="addP">Gözetmen ekle</button></div>
+  <details style="margin-top:18px"><summary>Ders sorumlularının dolu saatleri</summary>
+    <p class="hint">Sorumlunun adı, aşağıdaki ders tablosundaki adla aynı yazılmalı. Bu saatlere o dersin sınavı konmaz (gerekirse bu kural gevşetilir ve size söylenir).</p>
+    <div class="people" id="instructors"></div>
+    <div class="row" style="margin-top:10px"><button id="addI">Sorumlu ekle</button></div>
+  </details>
+</section>
+
+<section class="band">
+  <h2><span class="n">4</span> Dersler</h2>
+  <p class="hint">Tür: <b>Bölüm</b> sınavları salonda gözetmenle yapılır ve oturumlarda birleştirilir. <b>Gözetmensiz</b> sınavlar (çevrimiçi ya da hocanın kendi yaptığı) programa yerleştirilir ama gözetmen gerektirmez. <b>Başka birim</b> sınavlarının tarih ve saatini siz girersiniz; öğrenciler o saatte başka sınava konmaz. Bir bölüm dersine tarih ve saat yazarsanız o ders oraya sabitlenir.</p>
+  <div class="scroll"><table id="courses"><thead><tr><th>Kod</th><th>Ders adı</th><th>Öğr.</th><th>Tür</th><th>Süre (dk)</th><th>Sorumlu</th><th>Tarih</th><th>Saat</th><th>Yer</th><th>Tercih edilen gözetmen</th><th>Dipnot</th></tr></thead><tbody><tr><td colspan="11" class="empty">Öğrenci listesini yükleyince dersler burada görünür.</td></tr></tbody></table></div>
+</section>
+
+<section class="band">
+  <h2><span class="n">5</span> Program</h2>
+  <div class="row"><button class="pri big" id="run" disabled>Programı oluştur</button><button id="dl" disabled>Word olarak indir</button><button id="saveCfg">Ayarları kaydet (.json)</button></div>
+  <div id="result"><p class="hint" style="margin-top:14px">Program burada görünür.</p></div>
+</section>
+
+<script>
+/*CORE*/
+</script>
+<script>
+{
+const DEF = /*DEFAULTS*/;
+const KEY = /*KEY*/;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || !S.settings) S = structuredClone(DEF);
+if (!S.settings.startDate) { const t = new Date(); t.setDate(t.getDate() + ((8 - t.getDay()) % 7 || 7)); const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; S.settings.startDate = iso(t); t.setDate(t.getDate() + 11); S.settings.endDate = iso(t); }
+S.meta = S.meta || {}; S.students = S.students || null; S.names = S.names || {};
+let result = null, saveT = 0;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 300); };
+
+/* ---- ayarlar ---- */
+function fillSettings() {
+  for (const el of document.querySelectorAll('[data-s]')) { const k = el.dataset.s; if (el.type === 'checkbox') el.checked = !!S.settings[k]; else el.value = S.settings[k] ?? ''; }
+}
+$('#settings').addEventListener('input', e => { const el = e.target; if (!el.dataset.s) return; S.settings[el.dataset.s] = el.type === 'checkbox' ? el.checked : el.value; save(); if (el.dataset.s === 'deptPrefixes' || el.dataset.s === 'defaultDuration') renderCourses(); });
+$('#autoNotes').onclick = () => { const d = dataNow(); if (!d) return; S.settings.notes = autoNotes(d).join('\n'); fillSettings(); save(); };
+
+/* ---- kişiler ---- */
+function renderPeople(id, list, f2, ph) {
+  $(id).innerHTML = list.map((p, i) => `<div class="person"><input type="text" aria-label="Ad" data-i="${i}" data-f="name" value="${esc(p.name)}" placeholder="Ad Soyad"><input type="text" aria-label="Saatler" data-i="${i}" data-f="${f2}" value="${esc(p[f2])}" placeholder="${ph}"><button class="x" data-del="${i}" aria-label="Sil">Sil</button></div>`).join('') || '<p class="empty">Henüz kimse yok.</p>';
+}
+const renderAllPeople = () => { renderPeople('#proctors', S.proctors, 'unavail', 'Müsait değil: Pzt 13-15; Sal 15-17'); renderPeople('#instructors', S.instructors, 'busy', 'Dersi var: Sal 09-12; Per 16-19'); };
+for (const [id, key] of [['#proctors', 'proctors'], ['#instructors', 'instructors']]) {
+  $(id).addEventListener('input', e => { const t = e.target; if (t.dataset.i == null) return; S[key][+t.dataset.i][t.dataset.f] = t.value; save(); if (key === 'proctors' && t.dataset.f === 'name') renderCourses(); });
+  $(id).addEventListener('click', e => { const t = e.target.closest('[data-del]'); if (!t) return; S[key].splice(+t.dataset.del, 1); save(); renderAllPeople(); renderCourses(); });
+}
+$('#addP').onclick = () => { S.proctors.push({ name: '', unavail: '' }); renderAllPeople(); $('#proctors .person:last-child input').focus(); };
+$('#addI').onclick = () => { S.instructors.push({ name: '', busy: '' }); renderAllPeople(); $('#instructors .person:last-child input').focus(); };
+
+/* ---- dersler ---- */
+const isDept = c => String(S.settings.deptPrefixes || 'BİL').split(/[\s,;]+/).filter(Boolean).some(p => c.startsWith(p.toLocaleUpperCase('tr')));
+function courseList() {
+  if (!S.students) return [];
+  const cnt = {}; for (const s of S.students) for (const c of s.courses) cnt[c] = (cnt[c] || 0) + 1;
+  return Object.keys(cnt).sort((a, b) => a.localeCompare(b, 'tr')).map(code => {
+    const m = S.meta[code] || {};
+    return { code, name: m.name || S.names[code] || '', count: cnt[code], type: m.type || (isDept(code) ? 'room' : 'fixed'), duration: m.duration || +S.settings.defaultDuration || 60,
+      instructor: m.instructor || '', fixedDate: m.fixedDate || '', fixedTime: m.fixedTime || '', place: m.place || '', prefProctor: m.prefProctor || '', note: m.note || '' };
+  });
+}
+function renderCourses() {
+  const L = courseList(); if (!L.length) return;
+  const pOpts = sel => ['<option value="">—</option>', ...S.proctors.filter(p => p.name.trim()).map(p => `<option${p.name === sel ? ' selected' : ''}>${esc(p.name)}</option>`)].join('');
+  const tOpt = (v, l, sel) => `<option value="${v}"${v === sel ? ' selected' : ''}>${l}</option>`;
+  $('#courses tbody').innerHTML = L.map(c => `<tr class="t-${c.type}" data-c="${esc(c.code)}">
+    <td class="code">${esc(c.code)}</td><td><input type="text" data-m="name" value="${esc(c.name)}" style="min-width:200px"></td><td class="num">${c.count}</td>
+    <td><select data-m="type" style="min-width:150px">${tOpt('room', 'Bölüm (salon)', c.type)}${tOpt('online', 'Gözetmensiz', c.type)}${tOpt('fixed', 'Başka birim (sabit)', c.type)}</select></td>
+    <td><input type="number" min="15" step="5" data-m="duration" value="${esc(c.duration)}" style="width:84px"></td>
+    <td><input type="text" data-m="instructor" value="${esc(c.instructor)}" style="min-width:200px"></td>
+    <td><input type="date" data-m="fixedDate" value="${esc(c.fixedDate)}"></td><td><input type="time" data-m="fixedTime" value="${esc(c.fixedTime)}"></td>
+    <td><input type="text" data-m="place" value="${esc(c.place)}" placeholder="${c.type === 'room' ? 'Salon' : c.type === 'online' ? 'Çevrimiçi (uzaktan)' : ''}" style="min-width:170px"></td>
+    <td><select data-m="prefProctor" style="min-width:170px">${pOpts(c.prefProctor)}</select></td>
+    <td><input type="text" data-m="note" value="${esc(c.note)}" style="min-width:200px"></td></tr>`).join('');
+}
+$('#courses').addEventListener('change', e => { const t = e.target, tr = t.closest('tr[data-c]'); if (!tr || !t.dataset.m) return; const c = tr.dataset.c; S.meta[c] = S.meta[c] || {}; S.meta[c][t.dataset.m] = t.type === 'number' ? +t.value : t.value; if (t.dataset.m === 'type') tr.className = 't-' + t.value; save(); });
+
+function dataNow() {
+  if (!S.students) return null;
+  const courses = {}; for (const c of courseList()) courses[c.code] = c;
+  return { students: S.students, courses, settings: { ...S.settings, room: S.settings.room || 'Salon' }, proctors: S.proctors, instructors: S.instructors };
+}
+
+/* ---- dosyalar ---- */
+async function readFile(f) { return new Uint8Array(await f.arrayBuffer()); }
+function hookDrop(zone, input, fn) {
+  input.addEventListener('change', () => input.files[0] && fn(input.files[0]));
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) fn(f); });
+}
+hookDrop($('#dList'), $('#fList'), async f => {
+  try { const r = await readStudentList(await readFile(f)); S.students = r.students; S.names = r.names; S.listName = f.name; save(); listLoaded(); }
+  catch (e) { $('#sList').textContent = 'Okunamadı: ' + e.message; }
+});
+function listLoaded() {
+  const n = S.students.reduce((a, s) => a + s.courses.length, 0);
+  $('#sList').textContent = `${S.listName || 'Liste'}: ${S.students.length} öğrenci, ${courseList().length} ders, ${n} sınav kaydı.`;
+  $('#dList').classList.add('done'); $('#run').disabled = false; renderCourses();
+}
+hookDrop($('#dCfg'), $('#fCfg'), async f => {
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.sinav_gunleri || j.gozetmenler) { const c = fromPyConfig(j); Object.assign(S.settings, Object.fromEntries(Object.entries(c.settings).filter(([, v]) => v != null))); if (c.defaultDuration) S.settings.defaultDuration = c.defaultDuration; S.proctors = c.proctors; S.instructors = c.instructors; for (const [k, v] of Object.entries(c.meta)) S.meta[k] = { ...(S.meta[k] || {}), ...v }; }
+    else if (j.settings) { S.settings = { ...S.settings, ...j.settings }; S.proctors = j.proctors || S.proctors; S.instructors = j.instructors || S.instructors; S.meta = { ...S.meta, ...(j.meta || {}) }; }
+    else throw new Error('tanınmayan biçim');
+    save(); fillSettings(); renderAllPeople(); renderCourses(); $('#sCfg').textContent = f.name + ' yüklendi.'; $('#dCfg').classList.add('done');
+  } catch (e) { $('#sCfg').textContent = 'Okunamadı: ' + e.message; }
+});
+hookDrop($('#dProg'), $('#fProg'), async f => {
+  try {
+    const rows = await readProgram(await readFile(f));
+    for (const r of rows) { S.meta[r.code] = S.meta[r.code] || {}; if (r.instructor && !S.meta[r.code].instructor) S.meta[r.code].instructor = r.instructor; if (r.cname && !S.meta[r.code].name) S.meta[r.code].name = r.cname; }
+    save(); renderCourses(); $('#sProg').textContent = `${f.name}: ${rows.length} satır okundu.`; $('#dProg').classList.add('done');
+    checkProgram(rows, f.name);
+  } catch (e) { $('#sProg').textContent = 'Okunamadı: ' + e.message; }
+});
+function checkProgram(rows, name) {
+  const d = dataNow(); const out = $('#checkOut');
+  if (!d) { out.innerHTML = `<div class="msg">Programı kontrol etmek için önce öğrenci listesini yükleyin, sonra programı yeniden bırakın.</div>`; return; }
+  const idx = new Map(d.students.map((s, i) => [s.no, i])), extra = [];
+  const pl = [];
+  for (const r of rows) { const i = idx.get(r.no); if (i == null || !d.students[i].courses.includes(r.code)) { extra.push(`${r.name || r.no} – ${r.code}`); continue; } const du = +d.courses[r.code]?.duration || 60; pl.push({ i, code: r.code, date: r.date, start: r.start, end: r.start == null ? null : r.start + du }); }
+  const iss = verify(d.students, pl, d.courses, d.settings);
+  const bad = iss.filter(x => x.t !== 'uyarı'), warn = iss.filter(x => x.t === 'uyarı');
+  out.innerHTML = `<div class="msg${bad.length ? ' err' : ''}"><b>${esc(name)} kontrolü:</b> ${bad.length ? `${bad.length} sorun bulundu.` : '<span class="okline">Listedeki her öğrencinin her dersi programda var ve hiçbir öğrencinin sınavları çakışmıyor.</span>'}
+   ${bad.length ? `<ul>${bad.map(x => `<li>${esc(x.msg)}</li>`).join('')}</ul>` : ''}
+   ${extra.length ? `<p style="margin:8px 0 0">Programda olup listede olmayan ${extra.length} kayıt: ${esc(extra.join('; '))}</p>` : ''}
+   ${warn.length ? `<p style="margin:8px 0 0">Uyarılar (kural sınırları):</p><ul>${warn.map(x => `<li>${esc(x.msg)}</li>`).join('')}</ul>` : ''}
+   <p class="hint" style="margin:8px 0 0">Süreler ders tablosundaki değerlerle hesaplanır.</p></div>`;
+}
+
+/* ---- çalıştır ---- */
+$('#run').onclick = () => {
+  const d = dataNow(); if (!d) return;
+  $('#run').disabled = true; $('#run').textContent = 'Hesaplanıyor…';
+  setTimeout(() => {
+    try { result = solve(d, { budgetMs: 8000 }); result.data = d; } catch (e) { result = { ok: false, error: 'Beklenmeyen hata: ' + e.message, warnings: [] }; }
+    $('#run').disabled = false; $('#run').textContent = 'Programı yeniden oluştur'; renderResult();
+  }, 30);
+};
+function renderResult() {
+  const r = result, out = $('#result');
+  $('#dl').disabled = !r.ok;
+  const warn = (r.warnings || []).length ? `<div class="msg"><b>Notlar</b><ul>${r.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : '';
+  if (!r.ok) { out.innerHTML = `<div class="msg err">${esc(r.error)}</div>${warn}`; return; }
+  const d = r.data, iss = verify(d.students, r.placements, d.courses, d.settings), bad = iss.filter(x => x.t !== 'uyarı');
+  const total = r.placements.length;
+  const byDay = {};
+  for (const s of r.sessions) (byDay[s.date] = byDay[s.date] || []).push({ t: s.start, html: `<div class="ses"><div class="t">${fmtMin(s.start)}</div><div><div class="c">${s.courses.map(c => `<b>${esc(c)}</b> ${esc(d.courses[c].name)} <span class="m">(${esc(d.courses[c].duration)} dk)</span>`).join('<br>')}</div><div class="m">${esc(d.settings.room)} · ${s.size} öğrenci · Gözetmen: ${esc(s.proctors.join(', ') || 'atanamadı')}</div></div></div>` });
+  const ext = {};
+  for (const p of r.placements) if (p.kind !== 'room') { const k = p.code; ext[k] = ext[k] || { ...p, n: 0 }; ext[k].n++; }
+  for (const e of Object.values(ext)) { const c = d.courses[e.code]; const key = e.date || '9999-12-31';
+    (byDay[key] = byDay[key] || []).push({ t: e.start ?? 9999, html: `<div class="ses ext"><div class="t">${e.start != null ? fmtMin(e.start) : '—'}</div><div><div class="c"><b>${esc(e.code)}</b> ${esc(c.name)}<span class="tag">${e.kind === 'online' ? 'gözetmensiz' : 'başka birim'}</span></div><div class="m">${esc(c.place || (e.kind === 'online' ? 'Çevrimiçi (uzaktan)' : 'Yer belirtilmedi'))} · ${e.n} öğrenci</div></div></div>` }); }
+  const days = Object.keys(byDay).sort().map(k => `<div class="day"><div class="d">${k === '9999-12-31' ? 'Tarihi girilmemiş' : `${fmtDate(k)}<small>${DAYS[dow(k)]}</small>`}</div><div>${byDay[k].sort((a, b) => a.t - b.t).map(x => x.html).join('')}</div></div>`).join('');
+  out.innerHTML = `<div class="stats">
+    <div class="stat"><div class="v">${r.sessions.length}</div><div class="l">gözetmenli oturum · ${r.optimal ? 'olabilecek en az' : `alt sınır ${r.lowerBound}`}</div></div>
+    <div class="stat"><div class="v">${total}</div><div class="l">öğrenci–ders sınavı yerleşti</div></div>
+    <div class="stat ${bad.length ? 'bad' : ''}"><div class="v">${bad.length}</div><div class="l">${bad.length ? 'çakışma ya da eksik' : 'çakışma ya da eksik yok'}</div></div>
+    <div class="stat"><div class="v">${new Set(r.sessions.map(s => s.date)).size}</div><div class="l">sınav günü kullanıldı</div></div></div>
+    <div class="load"><span>Gözetmen görevleri:</span>${Object.entries(r.load).map(([n, k]) => `<span>${esc(n)} <b>${k}</b></span>`).join('')}</div>
+    ${r.optimal ? `<p class="hint" style="margin-top:8px">Bir öğrenci ${r.lowerBound} ayrı bölüm sınavına girdiği için ${r.lowerBound} oturumun altına inilemez; bu program o sınıra ulaşıyor.</p>` : ''}
+    ${bad.length ? `<div class="msg err"><ul>${bad.map(x => `<li>${esc(x.msg)}</li>`).join('')}</ul></div>` : ''}
+    ${(r.prefMiss || []).length ? `<div class="msg"><b>Uyulamayan gözetmen tercihleri</b><ul>${r.prefMiss.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
+    ${warn}<div style="margin-top:14px">${days}</div>`;
+}
+
+/* ---- indirme ---- */
+let dlApi;
+(async () => { try { dlApi = window.claude && window.claude.use ? await window.claude.use('downloads') : undefined; } catch (e) { dlApi = null; } })();
+async function offer(filename, data) {
+  if (dlApi) { try { await dlApi.save({ filename, data }); } catch (e) { if (e && e.code !== 'declined') alertBox('Dosya kaydedilemedi: ' + (e.message || e.code)); } return; }
+  if (window.claude && dlApi === undefined) { alertBox('İndirme hazırlanıyor, birkaç saniye sonra tekrar deneyin.'); return; }
+  if (window.claude) { alertBox('Bu görünümde dosya indirilemiyor. Sayfayı claude.ai üzerinde tarayıcıda açın.'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data])); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function alertBox(t) { const m = document.createElement('div'); m.className = 'msg err'; m.textContent = t; $('#result').prepend(m); }
+const slug = s => (s || 'program').replace(/\.docx$/i, '').replace(/[^\wçğıöşüÇĞİÖŞÜ-]+/g, '_');
+$('#dl').onclick = () => { if (result && result.ok) offer(slug(S.listName).replace(/_?(Ogrenci_Listesi|ogrenci_listesi|student_list|Liste)$/i, '') .replace(/_+$/, '') + '_Sinav_Programi.docx', new Blob([buildDocx(result.data, result)])); };
+$('#saveCfg').onclick = () => offer('mazeret_ayarlar.json', JSON.stringify({ settings: S.settings, proctors: S.proctors, instructors: S.instructors, meta: S.meta }, null, 2));
+
+fillSettings(); renderAllPeople(); if (S.students) listLoaded();
+}
+</script>
+</body>
+</html>
